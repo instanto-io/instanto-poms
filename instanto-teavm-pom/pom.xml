@@ -51,9 +51,9 @@
   -->
 
   <properties>
-    <teavm.version>0.16.0</teavm.version>
+    <teavm.version>0.17.0</teavm.version>
     <!-- Instanto's TeaVM additions, published from instanto-io/instanto-teavm. -->
-    <instanto-teavm.version>0.1.0-SNAPSHOT</instanto-teavm.version>
+    <instanto-teavm.version>0.17.0-SNAPSHOT</instanto-teavm.version>
     <instanto.teavm.threadLocalChecks>false</instanto.teavm.threadLocalChecks>
     <!-- JavaScript is minified after compilation, with Terser, in a release build
          only. Applications opt in by setting the directory, filename and lifecycle
@@ -244,11 +244,14 @@
   </build>
   <profiles>
     <!-- Version-bound compiler corrections from instanto-teavm, on for every build:
-         instanto-teavm-core-patch keeps class initialisation on exception paths, and
-         instanto-teavm-jso-patch makes @JSTopLevel calls plain global calls instead of
-         calls on null. Each is the complete upstream 0.16.0 jar with the faulty classes
-         replaced. No application dependency on Sarto or JUnit is introduced. Build with
-         -Dinstanto.teavm.stockCompiler to use upstream TeaVM unchanged. -->
+         instanto-teavm-core-patch keeps virtual dispatch correct across access levels and
+         packages, and keeps a throwing catch handler inside its enclosing try in optimised
+         JavaScript; instanto-teavm-jso-patch makes @JSTopLevel calls plain global calls,
+         converts callbacks in arrays and varargs, and passes boxed numbers and booleans to
+         JavaScript as primitives. Each is the complete upstream 0.17.0 jar with the faulty
+         classes replaced, and its version follows TeaVM's. No application dependency on
+         Sarto or JUnit is introduced. Build with -Dinstanto.teavm.stockCompiler to use
+         upstream TeaVM unchanged. -->
     <profile>
       <id>teavm-compiler-fixes</id>
       <activation>
@@ -324,9 +327,9 @@
             <executions><execution>
               <id>teavm-compiler-fixes-version</id><phase>validate</phase><goals><goal>enforce</goal></goals>
               <configuration><rules><requireProperty>
-                <property>teavm.version</property><regex>0\.16\.0</regex>
-                <message>The TeaVM compiler fixes require TeaVM 0.16.0; build with -Dinstanto.teavm.stockCompiler before changing TeaVM versions.</message>
-                <regexMessage>The TeaVM compiler fixes require TeaVM 0.16.0; build with -Dinstanto.teavm.stockCompiler before changing TeaVM versions.</regexMessage>
+                <property>teavm.version</property><regex>0\.17\.0</regex>
+                <message>The TeaVM compiler fixes require TeaVM 0.17.0; build with -Dinstanto.teavm.stockCompiler before changing TeaVM versions.</message>
+                <regexMessage>The TeaVM compiler fixes require TeaVM 0.17.0; build with -Dinstanto.teavm.stockCompiler before changing TeaVM versions.</regexMessage>
               </requireProperty></rules></configuration>
             </execution></executions>
           </plugin>

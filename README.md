@@ -35,6 +35,15 @@ Maven does not add their paths to them. A project without the property links
 to this repository. See the [parent POM](pom.xml) and
 [TeaVM parent](instanto-teavm-pom/pom.xml) for the current settings.
 
+## Async support
+
+TeaVM 0.17 compiles without coroutines unless asked, so a program that reaches
+`Thread.sleep`, `Object.wait`, `JSPromise.await` or another `@Async` method
+fails to compile, naming the method and how it is reached. The TeaVM parent
+leaves async off; Sarto's application and service parents turn it on, because
+Sarto services wait for calls by suspending. A TeaVM test that suspends needs
+`@org.teavm.junit.AsyncEnabled` on its class or method.
+
 ## JavaScript assets
 
 The TeaVM parent disables the compiler's minification. Keep TeaVM optimisation

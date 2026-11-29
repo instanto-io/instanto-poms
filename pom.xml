@@ -118,6 +118,7 @@
   <properties>
     <!-- The repository, in the instanto-io organisation, that every link names. -->
     <instanto.repository>instanto-poms</instanto.repository>
+    <teavm.version>0.17.0</teavm.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>

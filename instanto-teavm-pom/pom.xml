@@ -51,7 +51,6 @@
   -->
 
   <properties>
-    <teavm.version>0.17.0</teavm.version>
     <!-- Instanto's TeaVM additions, published from instanto-io/instanto-teavm. -->
     <instanto-teavm.version>0.17.0-SNAPSHOT</instanto-teavm.version>
     <instanto.teavm.threadLocalChecks>false</instanto.teavm.threadLocalChecks>

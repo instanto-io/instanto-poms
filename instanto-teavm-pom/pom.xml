@@ -46,8 +46,20 @@
 
        A project that cannot change its parent may import this POM into
        dependencyManagement with <type>pom</type><scope>import</scope>. An
-       import carries the managed versions only — not the property, and not
-       the plugin pin or its source-map defaults.
+       import carries the managed versions only — not the property, the
+       plugin pin or its source-map defaults, and not the compiler patches.
+       It does carry the teavm-compiler-fixes profile's teavm-classlib, which
+       leaves out upstream's teavm-jso-impl for the JSO patch to replace. So a
+       module that imports this POM and compiles or tests with TeaVM declares
+       the patches itself, as this POM's children get them:
+         instanto-teavm-jso-patch, provided: TeaVM's JSO implementation;
+         instanto-teavm-core-patch, test, and as a teavm-maven-plugin
+           dependency where it compiles an application;
+       and keeps org.teavm:teavm-core and org.teavm:teavm-jso-impl off its
+       surefire classpath (classpathDependencyExcludes). Their versions are
+       managed here. Without the JSO patch, TeaVM fails with "Class
+       org.teavm.jso.impl.JSWrapper was not found". A build with
+       -Dinstanto.teavm.stockCompiler needs none of this.
   -->
 
   <properties>
@@ -79,6 +91,18 @@
       <dependency>
         <groupId>io.instanto</groupId>
         <artifactId>instanto-teavm-extensions</artifactId>
+        <version>${instanto-teavm.version}</version>
+      </dependency>
+      <!-- The compiler patches. The teavm-compiler-fixes profile adds them to this
+           POM's children; a module that imports this POM declares them (see above). -->
+      <dependency>
+        <groupId>io.instanto</groupId>
+        <artifactId>instanto-teavm-core-patch</artifactId>
+        <version>${instanto-teavm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.instanto</groupId>
+        <artifactId>instanto-teavm-jso-patch</artifactId>
         <version>${instanto-teavm.version}</version>
       </dependency>
 

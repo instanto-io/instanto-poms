@@ -18,7 +18,29 @@ compiler plugin and source-map defaults.
 
 A project that cannot change parent can import `instanto-teavm-pom` into
 `dependencyManagement`. An import carries managed dependency versions only;
-it does not carry the TeaVM property or plugin configuration.
+it does not carry the TeaVM property or plugin configuration, nor the TeaVM
+compiler patches. It does carry the managed `teavm-classlib` without upstream's
+`teavm-jso-impl`, which the JSO patch replaces, so a module that imports the
+POM and compiles or tests with TeaVM declares the patches itself:
+
+```xml
+<dependency>
+  <groupId>io.instanto</groupId>
+  <artifactId>instanto-teavm-jso-patch</artifactId>
+  <scope>provided</scope>
+</dependency>
+<dependency>
+  <groupId>io.instanto</groupId>
+  <artifactId>instanto-teavm-core-patch</artifactId>
+  <scope>test</scope>
+</dependency>
+```
+
+It also keeps `org.teavm:teavm-core` and `org.teavm:teavm-jso-impl` off its
+surefire classpath with `classpathDependencyExcludes`, and adds the core patch
+as a `teavm-maven-plugin` dependency where it compiles an application. Without
+the JSO patch, TeaVM fails with `Class org.teavm.jso.impl.JSWrapper was not
+found`. A build with `-Dinstanto.teavm.stockCompiler` needs none of this.
 
 Each project supplies its own name. Its root POM also names its repository
 in the instanto-io organisation:

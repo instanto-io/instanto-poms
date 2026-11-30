@@ -331,6 +331,9 @@
       ]
     },
     "drone-foak-poc": {
+      "env": {
+        "MAVEN_OPTS": "-Xmx2g"
+      },
       "dependencies": [
         "instanto-poms",
         "instanto-teavm",

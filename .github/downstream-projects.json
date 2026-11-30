@@ -937,7 +937,8 @@
     "teacoco": {
       "dependencies": [],
       "arguments": [
-        "-Dteacoco.it.settingsFile={central_settings}"
+        "-Dteacoco.it.settingsFile={central_settings}",
+        "-Dteacoco.skip=false"
       ],
       "verify_goals": [
         "clean",

@@ -228,9 +228,8 @@ These are source compatibility checks, not atomic publication gates.
 
 The catalog in [`.github/downstream-projects.json`](.github/downstream-projects.json)
 records repository dependencies, including parents, integration tests and optional
-modules. It includes `cstainton/ports`, whose reactor contains `gsdk-widgets-emul`.
-It also tracks `teavm-compat` → `teavm-charba` → `sarto-scene`, so a Charba
-publication verifies Scene and its transitive consumers, including Ports. Playwright
+modules. It also tracks `teavm-compat` → `charba-tea` → `sarto-scene`, so a Charba
+publication verifies Scene and its transitive consumers. Playwright
 consumers install the engine revisions matching their own Playwright dependency into a
 job-local cache. This avoids mismatches with the container image's preinstalled engines;
 the cache is removed with the isolated downstream workspace. Browser system libraries
@@ -285,7 +284,7 @@ A failed group blocks its downstream groups while independent groups continue.
 `blocked` never counts as a pass.
 
 The caller's `PACKAGES_TOKEN` needs read access to private consumer repositories
-(including `cstainton/ports`) and packages. Its job token alone normally cannot read
+and packages. Its job token alone normally cannot read
 other private repositories. Existing Forgejo/Nexus read credentials are reused for
 Maven. Publishing reports additionally requires `FORGEJO_PACKAGE_USER` and
 `FORGEJO_PACKAGE_TOKEN` (or `FORGEJO_PACKAGES_TOKEN`) with package-write access to the

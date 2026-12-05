@@ -848,7 +848,7 @@
         "sarto-graphics",
         "sarto-model",
         "sarto-resources",
-        "teavm-charba",
+        "charba-tea",
         "webapp-testkit"
       ],
       "install_playwright": true,
@@ -984,7 +984,7 @@
         "-Dsonar.coverageReportPaths={checkout}/leaflet-demo/target/teavm-coverage.xml"
       ]
     },
-    "teavm-charba": {
+    "charba-tea": {
       "dependencies": [
         "instanto-poms",
         "instanto-teavm",

@@ -882,6 +882,32 @@
         ]
       ]
     },
+    "sarto-streams": {
+      "dependencies": [
+        "instanto-poms",
+        "instanto-teavm",
+        "sarto-async",
+        "sarto-cdi",
+        "sarto-codec",
+        "sarto-edge",
+        "sarto-events",
+        "sarto-framework",
+        "sarto-poms"
+      ],
+      "verify_goals": [
+        "clean",
+        "install"
+      ],
+      "full_checks": [
+        [
+          "test",
+          "-pl",
+          "sarto-streams-teavm",
+          "-am",
+          "-Pminiflare-tests"
+        ]
+      ]
+    },
     "sarto-transactions": {
       "dependencies": [
         "instanto-poms",

@@ -211,6 +211,7 @@
       ]
     },
     "domino-widgets": {
+      "repository": "instanto-io/domino-tea",
       "dependencies": [
         "instanto-poms",
         "instanto-teavm",
@@ -384,6 +385,7 @@
       ]
     },
     "lienzo-java": {
+      "repository": "instanto-io/lienzo-ng",
       "dependencies": [
         "instanto-poms",
         "instanto-teavm",
@@ -415,6 +417,7 @@
       ]
     },
     "material-widgets": {
+      "repository": "instanto-io/material-tea",
       "dependencies": [
         "instanto-poms",
         "instanto-teavm",

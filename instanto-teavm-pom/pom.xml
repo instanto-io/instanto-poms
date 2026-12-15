@@ -35,9 +35,12 @@
                  dependency when it wants them. The teavm-compiler-fixes
                  profile, on unless -Dinstanto.teavm.stockCompiler is set, puts
                  the patched TeaVM core and JSO implementation in place of
-                 upstream's for compiles and tests, and adds
+                 upstream's for compiles and tests. The instanto-teavm-classlib
+                 profile, on under the same condition, adds
                  instanto-teavm-classlib (missing class-library methods and
-                 fixes), so every child's TeaVM builds have it. The opt-in
+                 fixes), so every child's TeaVM builds have it; the one module
+                 that builds the classlib opts out with a marker file (see the
+                 profile). The opt-in
                  teavm-browser-tests profile runs compiled tests in Chrome.
        Requires  Source archives for the libraries an application compiles,
                  which instanto-org-pom attaches to every build.
@@ -299,15 +302,6 @@
           <version>${instanto-teavm.version}</version>
           <scope>provided</scope>
         </dependency>
-        <!-- The class-library additions and fixes. TeaVM finds them as a plugin on the
-             classpath of whatever it compiles, so every TeaVM build and compiled test gets
-             them, and none needs to declare them itself. -->
-        <dependency>
-          <groupId>io.instanto</groupId>
-          <artifactId>instanto-teavm-classlib</artifactId>
-          <version>${instanto-teavm.version}</version>
-          <scope>provided</scope>
-        </dependency>
       </dependencies>
       <dependencyManagement>
         <dependencies>
@@ -370,6 +364,28 @@
           </plugin>
         </plugins>
       </build>
+    </profile>
+    <!-- The class-library additions and fixes from instanto-teavm. TeaVM finds them as a
+         plugin on the classpath of whatever it compiles, so every TeaVM build and compiled
+         test gets them, and none needs to declare them itself. Off with
+         -Dinstanto.teavm.stockCompiler, like the compiler fixes. Also off in a module
+         containing the file .instanto-teavm-classlib: that is instanto-teavm-classlib
+         itself, which would otherwise depend on itself, and which Maven refuses to build.
+         Maven 3 checks only one property per profile, so the opt-out is a file. -->
+    <profile>
+      <id>instanto-teavm-classlib</id>
+      <activation>
+        <property><name>!instanto.teavm.stockCompiler</name></property>
+        <file><missing>${basedir}/.instanto-teavm-classlib</missing></file>
+      </activation>
+      <dependencies>
+        <dependency>
+          <groupId>io.instanto</groupId>
+          <artifactId>instanto-teavm-classlib</artifactId>
+          <version>${instanto-teavm.version}</version>
+          <scope>provided</scope>
+        </dependency>
+      </dependencies>
     </profile>
     <!-- Select this only in modules containing TeaVM browser tests. The extension
          is still a separate dependency, and its checks are still opt-in. -->

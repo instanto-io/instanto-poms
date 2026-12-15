@@ -38,9 +38,8 @@
                  upstream's for compiles and tests. The instanto-teavm-classlib
                  profile, on under the same condition, adds
                  instanto-teavm-classlib (missing class-library methods and
-                 fixes), so every child's TeaVM builds have it; the one module
-                 that builds the classlib opts out with a marker file (see the
-                 profile). The opt-in
+                 fixes), so every child's TeaVM builds have it; the classlib's
+                 own build opts out with a marker file (see the profile). The opt-in
                  teavm-browser-tests profile runs compiled tests in Chrome.
        Requires  Source archives for the libraries an application compiles,
                  which instanto-org-pom attaches to every build.
@@ -369,8 +368,9 @@
          plugin on the classpath of whatever it compiles, so every TeaVM build and compiled
          test gets them, and none needs to declare them itself. Off with
          -Dinstanto.teavm.stockCompiler, like the compiler fixes. Also off in a module
-         containing the file .instanto-teavm-classlib: that is instanto-teavm-classlib
-         itself, which would otherwise depend on itself, and which Maven refuses to build.
+         containing the file .instanto-teavm-classlib: instanto-teavm-classlib and its
+         parent in instanto-teavm, which would otherwise depend on the classlib being built,
+         a cycle Maven refuses to build.
          Maven 3 checks only one property per profile, so the opt-out is a file. -->
     <profile>
       <id>instanto-teavm-classlib</id>

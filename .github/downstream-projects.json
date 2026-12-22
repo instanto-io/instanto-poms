@@ -658,6 +658,7 @@
     "sarto-edge": {
       "dependencies": [
         "cucumber-tea",
+        "gwt-remoting",
         "instanto-poms",
         "instanto-teavm",
         "mockatcha",
@@ -668,7 +669,6 @@
         "sarto-grpc",
         "sarto-persistence",
         "sarto-rest",
-        "teavm-compat",
         "webapp-testkit"
       ],
       "arguments": [
@@ -1060,9 +1060,7 @@
             "--exclude-module",
             "gwt-user-compat",
             "--test-module",
-            "gwt-user-compat-tests",
-            "--test-module",
-            "gwt-rpc-client"
+            "gwt-user-compat-tests"
           ]
         },
         {
@@ -1102,9 +1100,59 @@
         "-Pbrowser-coverage"
       ]
     },
+    "gwt-remoting": {
+      "dependencies": [
+        "instanto-poms",
+        "instanto-teavm",
+        "sarto-onejar",
+        "teavm-compat"
+      ],
+      "install_playwright": true,
+      "node_version": "24",
+      "verify_goals": [
+        "clean",
+        "install"
+      ],
+      "post_verify_commands": [
+        {
+          "cmd": [
+            "npm",
+            "ci",
+            "--prefix",
+            "scripts/browser-coverage",
+            "--ignore-scripts"
+          ]
+        },
+        {
+          "cmd": [
+            "npm",
+            "test",
+            "--prefix",
+            "scripts/browser-coverage"
+          ]
+        },
+        {
+          "cmd": [
+            "scripts/browser-coverage/node_modules/.bin/playwright",
+            "install",
+            "chromium"
+          ]
+        },
+        {
+          "cmd": [
+            "npm",
+            "run",
+            "collect",
+            "--prefix",
+            "scripts/browser-coverage"
+          ]
+        }
+      ]
+    },
     "verrai": {
       "dependencies": [
         "cucumber-tea",
+        "gwt-remoting",
         "instanto-poms",
         "instanto-teavm",
         "mockatcha",
@@ -1118,6 +1166,7 @@
         "sarto-relay",
         "sarto-rest",
         "sarto-soap",
+        "teavm-compat",
         "webapp-testkit"
       ],
       "install_playwright": true,

@@ -668,6 +668,7 @@
         "sarto-grpc",
         "sarto-persistence",
         "sarto-rest",
+        "teavm-compat",
         "webapp-testkit"
       ],
       "arguments": [
@@ -682,7 +683,7 @@
           "verify",
           "-Pintegration-tests,examples",
           "-pl",
-          ":sarto-edge-cf-cdi-codegen,sarto-edge-cf-integration-tests,:sarto-edge-cf-junit-tests,:sarto-edge-cf-example-typed-worker,:sarto-edge-cf-example-durable-counter,:sarto-edge-cf-example-d1-persistence,:sarto-edge-cf-example-platform-bindings,:sarto-edge-cf-example-wasm-loader,:sarto-edge-cf-example-wasi,:sarto-edge-cf-example-react-app",
+          ":sarto-edge-cf-cdi-codegen,sarto-edge-cf-integration-tests,:sarto-edge-cf-junit-tests,:sarto-edge-cf-example-typed-worker,:sarto-edge-cf-example-durable-counter,:sarto-edge-cf-example-d1-persistence,:sarto-edge-cf-example-platform-bindings,:sarto-edge-cf-example-wasm-loader,:sarto-edge-cf-example-wasi,:sarto-edge-cf-example-react-app,:sarto-edge-cf-servlet-codegen,:sarto-edge-cf-example-servlet-spike-worker,:sarto-edge-cf-example-gwt-rpc-spike-worker,:sarto-edge-cf-example-servlet-conformance-worker",
           "-am"
         ]
       ]

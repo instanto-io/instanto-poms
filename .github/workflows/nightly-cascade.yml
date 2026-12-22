@@ -597,3 +597,11 @@ jobs:
           FORGEJO_PACKAGE_USER: ${{ secrets.FORGEJO_PACKAGE_USER }}
           FORGEJO_PACKAGE_TOKEN: ${{ secrets.FORGEJO_PACKAGE_TOKEN || secrets.FORGEJO_PACKAGES_TOKEN }}
         run: python3 tooling/.github/scripts/nightly_artifacts.py expire
+
+      # Every repository's job files, not only this one's: nothing else removes them.
+      - name: Expire files that builds handed between jobs
+        if: always() && !cancelled()
+        env:
+          FORGEJO_PACKAGE_USER: ${{ secrets.FORGEJO_PACKAGE_USER }}
+          FORGEJO_PACKAGE_TOKEN: ${{ secrets.FORGEJO_PACKAGE_TOKEN || secrets.FORGEJO_PACKAGES_TOKEN }}
+        run: python3 tooling/.github/scripts/ci_files.py expire

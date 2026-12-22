@@ -23,13 +23,13 @@ SUFFIX = ".tar.gz"
 
 
 class RunPackages:
-    def __init__(self):
+    def __init__(self, package=None):
         self.run = str(int(os.environ["GITHUB_RUN_ID"]))
         self.attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
         repo = os.environ["GITHUB_REPOSITORY"].replace("/", "-")
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", repo):
             raise ValueError("Invalid repository name")
-        self.package = "ci-" + repo + "-nightly"
+        self.package = package or "ci-" + repo + "-nightly"
         auth = os.environ["FORGEJO_PACKAGE_USER"] + ":" + os.environ["FORGEJO_PACKAGE_TOKEN"]
         self.headers = {"Authorization": "Basic " + base64.b64encode(auth.encode()).decode()}
 
@@ -123,6 +123,9 @@ class RunPackages:
                             continue
                         if not file.is_symlink() and file.is_file():
                             bundle.add(file, arcname=str(relative), recursive=False)
+        self.store(name, archive)
+
+    def store(self, name, archive):
         version = f"{self.run}-{self.attempt}"
         filename = name + SUFFIX
         path = self.file_path(version, filename)

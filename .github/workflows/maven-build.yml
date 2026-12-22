@@ -75,6 +75,13 @@ on:
         description: Path of the build output to upload, when artifact-name is set.
         type: string
         default: ''
+      artifact-store:
+        description: >
+          Where artifact-name is kept: "github" uses GitHub Actions storage, which
+          Pages deploys need; "packages" uses packages.instanto.io for 7 days and does
+          not count against GitHub's quota. Fetch the latter with the ci-files action.
+        type: string
+        default: github
       coverage-artifact:
         description: >
           Name of an artifact, uploaded by an earlier job in the same run with
@@ -466,8 +473,39 @@ jobs:
           io.instanto:instanto-ci-maven-plugin:0.1.0-SNAPSHOT:publish-report
           -Dinstanto.ci.name=coverage "-Dinstanto.ci.paths=$REPORT_FILE"
 
+      - name: Check the artifact store
+        if: inputs.artifact-name != '' && inputs.artifact-store != 'github' && inputs.artifact-store != 'packages'
+        run: |
+          echo "::error::artifact-store must be github or packages."
+          exit 1
+
+      # The script comes from the same commit as this workflow, so a branch of
+      # instanto-poms tests its own version of both.
+      - name: Check out the file transfer script
+        if: inputs.artifact-name != '' && inputs.artifact-store == 'packages'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .ci-files-tooling
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Publish ${{ inputs.artifact-name }} to packages.instanto.io
+        if: inputs.artifact-name != '' && inputs.artifact-store == 'packages'
+        env:
+          FILES_NAME: ${{ inputs.artifact-name }}
+          FILES_PATH: ${{ inputs.artifact-path }}
+          # Publication requires write access; never silently fall back to a read token.
+          FORGEJO_PACKAGE_TOKEN: ${{ secrets.FORGEJO_PACKAGE_TOKEN || secrets.FORGEJO_PACKAGES_TOKEN }}
+        run: python3 .ci-files-tooling/.github/scripts/ci_files.py put --name "$FILES_NAME" --path "$FILES_PATH"
+
+      - name: Remove the file transfer script
+        if: always() && inputs.artifact-name != '' && inputs.artifact-store == 'packages'
+        run: rm -rf -- .ci-files-tooling
+
       - name: Upload ${{ inputs.artifact-name }}
-        if: inputs.artifact-name != ''
+        if: inputs.artifact-name != '' && inputs.artifact-store == 'github'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact-name }}

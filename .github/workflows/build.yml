@@ -20,7 +20,31 @@ jobs:
       goals: clean install
       sonar: false
       downstream-checks: false
+      # Pull requests from forks have no registry credentials.
+      artifact-name: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'ci-plugin' || '' }}
+      artifact-path: instanto-ci-maven-plugin/target/*.jar
+      artifact-store: packages
     secrets: inherit
+
+  # Proves the hand-over against the real registry: this job has only what the
+  # verify job published.
+  fetch-files:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, instanto-container]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the transfer scripts
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+      - uses: ./.github/actions/ci-files
+        with:
+          name: ci-plugin
+          path: fetched
+          username: ${{ secrets.FORGEJO_PACKAGE_USER }}
+          token: ${{ secrets.FORGEJO_PACKAGE_TOKEN || secrets.FORGEJO_PACKAGES_TOKEN }}
+      - name: Check the fetched plugin
+        run: python3 -m zipfile -t fetched/instanto-ci-maven-plugin-*-SNAPSHOT.jar
 
   publish-snapshot:
     if: github.repository == 'instanto-io/instanto-poms' && github.event_name == 'push' && github.ref == 'refs/heads/main'

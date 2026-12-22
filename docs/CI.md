@@ -34,7 +34,7 @@ artifacts for Windows and arm64, for instance — passes hosted labels instead:
 ```
 
 Inputs: `runner-labels`, `java-version`, `parents`, `goals`, `maven-args`, `install-playwright`,
-`timeout-minutes`, `name`, `artifact-name`, `artifact-path`. `parents` is empty by default; use it only to test a parent that is not available to the job yet:
+`timeout-minutes`, `name`, `artifact-name`, `artifact-path`, `artifact-store`. `parents` is empty by default; use it only to test a parent that is not available to the job yet:
 
 ```yaml
       parents: |
@@ -58,6 +58,48 @@ Pages, name it and give its path. The upload happens only when the build passes:
       artifact-name: showcase-pages
       artifact-path: showcase/target/site
 ```
+
+### Handing files to a later job
+
+GitHub Actions storage has an organisation-wide quota, and every upload fails once
+it is full. Only Pages deploys need that storage. For files that a later job in the
+same run needs, keep them on packages.instanto.io with `artifact-store: packages`,
+and fetch them with the `ci-files` action:
+
+```yaml
+jobs:
+  demo:
+    uses: instanto-io/instanto-poms/.github/workflows/maven-build.yml@main
+    with:
+      goals: package
+      artifact-name: demo
+      artifact-path: demo/target/site
+      artifact-store: packages
+    secrets: inherit
+
+  browser-tests:
+    needs: demo
+    runs-on: [self-hosted, instanto-container]
+    steps:
+      - uses: instanto-io/instanto-poms/.github/actions/ci-files@main
+        with:
+          name: demo
+          path: demo/target/site
+          username: ${{ secrets.FORGEJO_PACKAGE_USER }}
+          token: ${{ secrets.FORGEJO_PACKAGE_TOKEN }}
+```
+
+`artifact-path` takes one path or glob per line, and files keep the same relative
+paths that `actions/upload-artifact` gives them: relative to the directory the paths
+have in common. Hidden files are left out, symbolic links are refused, and a path
+that matches nothing fails the build.
+
+Publishing needs a token with package-write access; fetching needs only read access.
+Each run attempt stores its files as version `<run-id>-<attempt>` of the package
+`ci-files-<owner>-<repository>`, with a checksum that is verified on both sides.
+Rerunning only the later job fetches the files from the earlier attempt. The nightly
+deletes these files once they are 7 days old, for every repository; packages with any
+other name are never touched. `coverage-artifact` reads GitHub storage only.
 
 ## Runner-local Maven downloads
 

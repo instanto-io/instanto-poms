@@ -1,0 +1,27 @@
+name: Fetch CI files
+description: >
+  Fetch files that an earlier job in this run published to packages.instanto.io,
+  through the shared Maven build's artifact-store input.
+inputs:
+  name:
+    description: The artifact-name the earlier job published under.
+    required: true
+  path:
+    description: Directory to put the files in. It is created if missing.
+    default: .
+  username:
+    description: Forgejo account with read access to the packages.
+    required: true
+  token:
+    description: Token for that account.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FILES_NAME: ${{ inputs.name }}
+        FILES_PATH: ${{ inputs.path }}
+        FORGEJO_PACKAGE_USER: ${{ inputs.username }}
+        FORGEJO_PACKAGE_TOKEN: ${{ inputs.token }}
+      run: python3 "$GITHUB_ACTION_PATH/../../scripts/ci_files.py" get --name "$FILES_NAME" --path "$FILES_PATH"

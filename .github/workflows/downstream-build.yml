@@ -74,11 +74,9 @@ jobs:
           token: ${{ secrets.PACKAGES_TOKEN || github.token }}
           persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
         with:
-          distribution: temurin
           java-version: ${{ inputs.java-version || '21' }}
-          overwrite-settings: false
 
       - name: Restore runner-local Maven downloads
         uses: instanto-io/instanto-poms/.github/actions/maven-cache@main

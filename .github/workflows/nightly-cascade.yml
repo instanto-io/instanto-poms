@@ -81,11 +81,9 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
         with:
-          distribution: temurin
           java-version: '21'
-          overwrite-settings: false
 
       - name: Install CI tooling plugin
         run: |
@@ -172,11 +170,9 @@ jobs:
           FORGEJO_PACKAGE_TOKEN: ${{ secrets.FORGEJO_PACKAGE_READ_TOKEN || secrets.FORGEJO_PACKAGE_TOKEN || secrets.FORGEJO_PACKAGES_TOKEN }}
         run: python3 tooling/.github/scripts/nightly_artifacts.py get "$NIGHTLY_PLAN_DIR" --name plan-artifacts
 
-      - uses: actions/setup-java@v6
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
         with:
-          distribution: temurin
           java-version: '21'
-          overwrite-settings: false
 
       - uses: actions/setup-node@v4
         with:
@@ -307,11 +303,9 @@ jobs:
           FORGEJO_PACKAGE_TOKEN: ${{ secrets.FORGEJO_PACKAGE_READ_TOKEN || secrets.FORGEJO_PACKAGE_TOKEN || secrets.FORGEJO_PACKAGES_TOKEN }}
         run: python3 tooling/.github/scripts/nightly_artifacts.py get "$VERIFY_OVERLAY" --name m2-overlay
 
-      - uses: actions/setup-java@v6
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
         with:
-          distribution: temurin
           java-version: '21'
-          overwrite-settings: false
 
       - uses: actions/setup-node@v4
         if: matrix.node_version != ''
@@ -467,11 +461,9 @@ jobs:
           rm -rf -- artifacts
           python3 tooling/.github/scripts/nightly_artifacts.py collect artifacts
 
-      - uses: actions/setup-java@v6
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
         with:
-          distribution: temurin
           java-version: '21'
-          overwrite-settings: false
 
       - name: Install CI tooling plugin
         run: |

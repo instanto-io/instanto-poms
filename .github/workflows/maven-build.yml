@@ -208,13 +208,9 @@ jobs:
           # the tests create Playwright, rather than relying on the runner image.
           echo "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=0" >> "$GITHUB_ENV"
 
-      # overwrite-settings is off because self-hosted runners keep their home
-      # directory between jobs; credentials go to a job-local file instead.
-      - uses: actions/setup-java@v6
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
         with:
-          distribution: temurin
           java-version: ${{ inputs.java-version }}
-          overwrite-settings: false
 
       - name: Restore runner-local Maven downloads
         uses: instanto-io/instanto-poms/.github/actions/maven-cache@main

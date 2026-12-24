@@ -1,5 +1,5 @@
 name: Set up Java
-description: Install a JDK, or use the runner's own when the download site cannot be reached.
+description: Install a JDK, or use the runner's own when it cannot be downloaded or its signature is wrong.
 inputs:
   java-version:
     description: The Java version, such as 21.
@@ -7,6 +7,9 @@ inputs:
   distribution:
     description: The distribution that actions/setup-java installs.
     default: temurin
+  cache:
+    description: The build tool whose downloads are cached between jobs, such as maven. Empty for none.
+    default: ''
 runs:
   using: composite
   steps:
@@ -19,6 +22,10 @@ runs:
         distribution: ${{ inputs.distribution }}
         java-version: ${{ inputs.java-version }}
         overwrite-settings: false
+        cache: ${{ inputs.cache }}
+        # setup-java can check signatures for Temurin. A download that fails the
+        # check is not used.
+        verify-signature: ${{ inputs.distribution == 'temurin' }}
     - if: steps.download.outcome == 'failure'
       shell: bash
       env:

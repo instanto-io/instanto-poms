@@ -104,9 +104,9 @@ other name are never touched. `coverage-artifact` reads GitHub storage only.
 ## Java when it cannot be downloaded
 
 Builds keep working when the site that provides Java is offline. The `java` action
-installs the version you ask for. If that fails, it uses the JDK that the runner
-already has and adds a warning to the run. The versions must match: a build that asks
-for Java 21 stops if the runner only has Java 17.
+installs the version you ask for and checks its signature. If either step fails, it
+uses the JDK that the runner already has and adds a warning to the run. The versions
+must match: a build that asks for Java 21 stops if the runner only has Java 17.
 
 Use it in a workflow in place of `actions/setup-java`:
 
@@ -116,7 +116,8 @@ Use it in a workflow in place of `actions/setup-java`:
           java-version: '21'
 ```
 
-The self-hosted runner image has Java 21.
+Add `cache: maven` to keep Maven's downloads between jobs. The self-hosted runner
+image has Java 21.
 
 ## Runner-local Maven downloads
 

@@ -36,10 +36,10 @@ for home in "${candidates[@]}"; do
 done
 
 if [ -z "$found" ]; then
-  echo "::error::Java $wanted could not be downloaded, and this runner has no JDK of that version."
+  echo "::error::Java $wanted could not be installed, and this runner has no JDK of that version."
   exit 1
 fi
 
-echo "::warning::Java $wanted could not be downloaded. Using the runner's own Java $version in $found."
+echo "::warning::Java $wanted could not be installed. Using the runner's own Java $version in $found."
 echo "JAVA_HOME=$found" >> "$GITHUB_ENV"
 echo "$found/bin" >> "$GITHUB_PATH"

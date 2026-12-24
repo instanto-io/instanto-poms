@@ -101,6 +101,23 @@ Rerunning only the later job fetches the files from the earlier attempt. The nig
 deletes these files once they are 7 days old, for every repository; packages with any
 other name are never touched. `coverage-artifact` reads GitHub storage only.
 
+## Java when it cannot be downloaded
+
+Builds keep working when the site that provides Java is offline. The `java` action
+installs the version you ask for. If that fails, it uses the JDK that the runner
+already has and adds a warning to the run. The versions must match: a build that asks
+for Java 21 stops if the runner only has Java 17.
+
+Use it in a workflow in place of `actions/setup-java`:
+
+```yaml
+      - uses: instanto-io/instanto-poms/.github/actions/java@main
+        with:
+          java-version: '21'
+```
+
+The self-hosted runner image has Java 21.
+
 ## Runner-local Maven downloads
 
 The shared build keeps downloaded Central releases in

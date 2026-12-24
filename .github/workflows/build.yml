@@ -46,6 +46,28 @@ jobs:
       - name: Check the fetched plugin
         run: python3 -m zipfile -t fetched/instanto-ci-maven-plugin-*-SNAPSHOT.jar
 
+  # Asks for a distribution that does not exist, so the download always fails and
+  # the runner's own JDK has to stand in.
+  java-fallback:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, instanto-container]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the selection
+        run: python3 -m unittest discover -s .github/scripts -p 'test_runner_jdk.py'
+      - uses: ./.github/actions/java
+        with:
+          distribution: no-such-distribution
+      - name: Compile and run with the runner's JDK
+        run: |
+          set -euo pipefail
+          echo "JAVA_HOME=$JAVA_HOME"
+          [ "$(command -v javac)" = "$JAVA_HOME/bin/javac" ]
+          echo 'class Check { public static void main(String[] a) { System.out.println(Runtime.version().feature()); } }' > "$RUNNER_TEMP/Check.java"
+          javac -d "$RUNNER_TEMP" "$RUNNER_TEMP/Check.java"
+          [ "$(java -cp "$RUNNER_TEMP" Check)" = 21 ]
+
   publish-snapshot:
     if: github.repository == 'instanto-io/instanto-poms' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/maven-build.yml

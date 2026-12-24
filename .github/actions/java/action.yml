@@ -1,0 +1,26 @@
+name: Set up Java
+description: Install a JDK, or use the runner's own when the download site cannot be reached.
+inputs:
+  java-version:
+    description: The Java version, such as 21.
+    default: '21'
+  distribution:
+    description: The distribution that actions/setup-java installs.
+    default: temurin
+runs:
+  using: composite
+  steps:
+    # overwrite-settings is off because self-hosted runners keep their home
+    # directory between jobs; credentials go to a job-local file instead.
+    - id: download
+      continue-on-error: true
+      uses: actions/setup-java@v6
+      with:
+        distribution: ${{ inputs.distribution }}
+        java-version: ${{ inputs.java-version }}
+        overwrite-settings: false
+    - if: steps.download.outcome == 'failure'
+      shell: bash
+      env:
+        WANTED_JAVA: ${{ inputs.java-version }}
+      run: bash "$GITHUB_ACTION_PATH/runner-jdk.sh" "$WANTED_JAVA"
